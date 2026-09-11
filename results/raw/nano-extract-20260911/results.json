@@ -1,0 +1,106 @@
+{
+ "nano-gemma-e2b": [
+  {
+   "doc": "3f05b999",
+   "secs": 91.9,
+   "json_ok": true,
+   "n_facts": 5,
+   "ids_in_src": 6,
+   "ids_recalled": 1,
+   "recall": 0.17,
+   "out_tokens": 434
+  },
+  {
+   "doc": "18198f61",
+   "secs": 157.5,
+   "json_ok": true,
+   "n_facts": 23,
+   "ids_in_src": 22,
+   "ids_recalled": 14,
+   "recall": 0.64,
+   "out_tokens": 1484
+  },
+  {
+   "doc": "e75495c6",
+   "secs": 100.0,
+   "json_ok": true,
+   "n_facts": 9,
+   "ids_in_src": 4,
+   "ids_recalled": 3,
+   "recall": 0.75,
+   "out_tokens": 514
+  },
+  {
+   "doc": "684719b5",
+   "secs": 117.7,
+   "json_ok": true,
+   "n_facts": 5,
+   "ids_in_src": 5,
+   "ids_recalled": 2,
+   "recall": 0.4,
+   "out_tokens": 422
+  },
+  {
+   "doc": "bbd18012",
+   "secs": 88.5,
+   "json_ok": true,
+   "n_facts": 3,
+   "ids_in_src": 5,
+   "ids_recalled": 0,
+   "recall": 0.0,
+   "out_tokens": 305
+  }
+ ],
+ "${AGX_HOST}-cheap-8b": [
+  {
+   "doc": "3f05b999",
+   "secs": 31.4,
+   "json_ok": true,
+   "n_facts": 3,
+   "ids_in_src": 6,
+   "ids_recalled": 1,
+   "recall": 0.17,
+   "out_tokens": 718
+  },
+  {
+   "doc": "18198f61",
+   "secs": 65.8,
+   "json_ok": false,
+   "n_facts": 0,
+   "ids_in_src": 22,
+   "ids_recalled": 1,
+   "recall": 0.05,
+   "out_tokens": 1500
+  },
+  {
+   "doc": "e75495c6",
+   "secs": 27.3,
+   "json_ok": true,
+   "n_facts": 2,
+   "ids_in_src": 4,
+   "ids_recalled": 1,
+   "recall": 0.25,
+   "out_tokens": 636
+  },
+  {
+   "doc": "684719b5",
+   "secs": 30.4,
+   "json_ok": true,
+   "n_facts": 3,
+   "ids_in_src": 5,
+   "ids_recalled": 3,
+   "recall": 0.6,
+   "out_tokens": 709
+  },
+  {
+   "doc": "bbd18012",
+   "secs": 34.4,
+   "json_ok": true,
+   "n_facts": 4,
+   "ids_in_src": 5,
+   "ids_recalled": 0,
+   "recall": 0.0,
+   "out_tokens": 758
+  }
+ ]
+}

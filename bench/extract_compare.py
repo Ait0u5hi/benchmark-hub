@@ -5,23 +5,40 @@ facts), JSON validity, fact count, wall latency. Same prompt, same docs, tempera
 import json, os, re, sys, time, glob, urllib.request
 KEY = [l.split('=',1)[1].strip() for l in open(os.path.expanduser('~/litellm-compose/litellm.env')) if l.startswith('LITELLM_MASTER_KEY=')][0]
 ONLY=os.environ.get('ARMS')
+# (url, model, key, style): style 'sys' = system prompt + doc; 'nuextract' = NuExtract '# Template:' format.
+# 2026-09-12 second pass: bench arms on nano :8081 (ephemeral llama-server, gemma stopped), grammar-enforced JSON.
 ARMS = {
-  'nano-gemma-e2b': ('http://${PRIVATE_IP}:8080/v1/chat/completions', 'gemma-e2b', None),
-  '${AGX_HOST}-cheap-8b':   ('http://127.0.0.1:5555/gateway/openai/v1/chat/completions', 'cheap', KEY),
+  'nano-gemma-e2b': ('http://${PRIVATE_IP}:8080/v1/chat/completions', 'gemma-e2b', None, 'sys'),
+  '${AGX_HOST}-cheap-8b':   ('http://127.0.0.1:5555/gateway/openai/v1/chat/completions', 'cheap', KEY, 'sys'),
+  'nano-nuextract-2b': ('http://${PRIVATE_IP}:8081/v1/chat/completions', 'bench', None, 'nuextract'),
+  'nano-lfm2-extract': ('http://${PRIVATE_IP}:8081/v1/chat/completions', 'bench', None, 'sys'),
+  'nano-qwen35-2b':  ('http://${PRIVATE_IP}:8081/v1/chat/completions', 'bench', None, 'sys'),
 }
+GRAMMAR = os.environ.get('GRAMMAR','1') == '1'
+FACT = {"type":"object","properties":{"fact":{"type":"string"},"entities":{"type":"array","items":{"type":"string"}}},"required":["fact","entities"]}
+SCHEMA_ARR = {"type":"array","items":FACT}
+SCHEMA_OBJ = {"type":"object","properties":{"facts":SCHEMA_ARR},"required":["facts"]}
+NU_TEMPLATE = {"facts":[{"fact":"verbatim-string","entities":["string"]}]}
 SYS = ("Extract the atomic, durable facts from the session closeout below as a JSON array of objects "
        "{\"fact\": string, \"entities\": [string]}. Keep identifiers, numbers, file paths and names verbatim. "
        "Be concise: one fact per object, no commentary, output JSON only.")
 docs = sorted(glob.glob(os.path.expanduser('~/.hermes/claudex-integration/session_closeouts/*.md')), key=os.path.getmtime)[-5:]
+if os.environ.get('DOCS_FILE'): docs=[l.strip() for l in open(os.environ['DOCS_FILE']) if l.strip()]  # pinned doc set across separately-run arms
+OUTDIR=os.environ.get('OUTDIR', os.path.expanduser('~/jetson-llm-benchoff/results/raw/nano-extract-20260911'))
 idre = re.compile(r'(?<![\w/])(?:#\d{2,}|[0-9a-f]{12}|[0-9a-f]{7,10}(?![\w])|\d{3,}(?:\.\d+)?)(?![\w/])')
 out = {}
 if ONLY: ARMS={k:v for k,v in ARMS.items() if k in ONLY.split(',')}
-for arm,(url,model,key) in ARMS.items():
+for arm,(url,model,key,style) in ARMS.items():
     rows=[]
     for d in docs:
         text=open(d).read()[:6000]
         ids=set(m.group(0) for m in idre.finditer(text))
-        body={"model":model,"messages":[{"role":"system","content":SYS},{"role":"user","content":text}],"temperature":0.1,"max_tokens":1500,"chat_template_kwargs":{"enable_thinking":False}}
+        if style=='nuextract':
+            msgs=[{"role":"user","content":"# Template:\n"+json.dumps(NU_TEMPLATE,indent=4)+"\n"+text}]; schema=SCHEMA_OBJ
+        else:
+            msgs=[{"role":"system","content":SYS},{"role":"user","content":text}]; schema=SCHEMA_ARR
+        body={"model":model,"messages":msgs,"temperature":0.1,"max_tokens":int(os.environ.get("MAX_TOKENS","1500")),"chat_template_kwargs":{"enable_thinking":False}}
+        if GRAMMAR: body["response_format"]={"type":"json_schema","json_schema":{"name":"facts","schema":schema}}
         req=urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type":"application/json", **({"Authorization":"Bearer "+key} if key else {})})
         t0=time.time()
         try:
@@ -38,7 +55,7 @@ for arm,(url,model,key) in ARMS.items():
         rows.append({"doc":os.path.basename(d)[:8],"secs":round(dt,1),"json_ok":facts is not None,"n_facts":len(facts) if isinstance(facts,list) else 0,
                      "ids_in_src":len(ids),"ids_recalled":hit,"recall":round(hit/len(ids),2) if ids else None,"out_tokens":usage.get('completion_tokens')})
     out[arm]=rows
-json.dump(out, open(os.path.expanduser('~/jetson-llm-benchoff/results/raw/nano-extract-20260911/results-'+(ONLY or 'all').replace(',','_')+'.json'),'w'), indent=1)
+json.dump(out, open(os.path.join(OUTDIR,'results-'+(ONLY or 'all').replace(',','_')+'.json'),'w'), indent=1)
 for arm,rows in out.items():
     print("==",arm)
     for r in rows: print(" ",r)

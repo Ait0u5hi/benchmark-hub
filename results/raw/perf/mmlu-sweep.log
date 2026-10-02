@@ -1,23 +1,23 @@
 
 === 2026-08-19T21:24:02-05:00 MMLU qwen-agentworld-35b ===
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
     args.func(args)
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
     results = simple_evaluate(
               ^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
     results = evaluate(
               ^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
     resps = getattr(lm, reqtype)(cloned_reqs)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
     raise NotImplementedError(
 NotImplementedError: Loglikelihood is not supported for chat completions. Consider using the completions API instead.
 MMLU_qwen-agentworld-35b DONE in 189s
@@ -26,24 +26,24 @@ rsync: [Receiver] write error: Broken pipe (32)
 benchoff-run
 
 === 2026-08-19T21:27:44-05:00 MMLU qwen3.8-27b-mtp ===
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
     args.func(args)
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
     results = simple_evaluate(
               ^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
     results = evaluate(
               ^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
     resps = getattr(lm, reqtype)(cloned_reqs)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
     raise NotImplementedError(
 NotImplementedError: Loglikelihood is not supported for chat completions. Consider using the completions API instead.
 MMLU_qwen3.8-27b-mtp DONE in 52s
@@ -52,24 +52,24 @@ rsync: [Receiver] write error: Broken pipe (32)
 benchoff-run
 
 === 2026-08-19T21:29:09-05:00 MMLU qwen3.6-35b ===
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/harness.py", line 60, in execute
     args.func(args)
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/_cli/run.py", line 391, in _execute
     results = simple_evaluate(
               ^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 358, in simple_evaluate
     results = evaluate(
               ^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/utils.py", line 575, in _wrapper
     return fn(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/evaluator.py", line 596, in evaluate
     resps = getattr(lm, reqtype)(cloned_reqs)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "${PRIVATE_HOME}/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
+  File "/home/<user>/evals-venv/lib/python3.12/site-packages/lm_eval/models/openai_completions.py", line 239, in loglikelihood
     raise NotImplementedError(
 NotImplementedError: Loglikelihood is not supported for chat completions. Consider using the completions API instead.
 MMLU_qwen3.6-35b DONE in 52s

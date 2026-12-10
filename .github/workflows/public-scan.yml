@@ -1,0 +1,30 @@
+# Fails when a pull request or a push to main brings a secret or a private name.
+# The check is shared: https://github.com/Ait0u5hi/gh-workflows, docs/checks.md.
+# The names come from the secret PRIVATE_NAMES and are never printed.
+name: Public Scan
+
+on:
+  pull_request:
+    # `edited`: the title and body are checked too.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A run reads only its own push, so a push must never replace the waiting run of
+# an earlier one: every event that is not a pull request has a group of its own.
+concurrency:
+  group: public-scan-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  public-scan:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-public-scan.yml@465536f3935ded5345955b4f7e16b3b5e911a766
+    with:
+      # Results and logs here are where a private address would slip in, so every rule fails the run.
+      strict: true
+    secrets:
+      private-names: ${{ secrets.PRIVATE_NAMES }}

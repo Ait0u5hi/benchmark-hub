@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 *.json.tmp
 /tmp/
-results/raw/*.json
+results/*/raw/*.json

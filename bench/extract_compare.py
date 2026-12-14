@@ -25,7 +25,7 @@ SYS = ("Extract the atomic, durable facts from the session closeout below as a J
        "Be concise: one fact per object, no commentary, output JSON only.")
 docs = sorted(glob.glob(os.path.expanduser('~/.hermes/claudex-integration/session_closeouts/*.md')), key=os.path.getmtime)[-5:]
 if os.environ.get('DOCS_FILE'): docs=[l.strip() for l in open(os.environ['DOCS_FILE']) if l.strip()]  # pinned doc set across separately-run arms
-OUTDIR=os.environ.get('OUTDIR', os.path.expanduser('~/jetson-llm-benchoff/results/raw/nano-extract-20260911'))
+OUTDIR=os.environ.get('OUTDIR', 'results/2026-09-11-nano-extraction/raw')
 idre = re.compile(r'(?<![\w/])(?:#\d{2,}|[0-9a-f]{12}|[0-9a-f]{7,10}(?![\w])|\d{3,}(?:\.\d+)?)(?![\w/])')
 out = {}
 if ONLY: ARMS={k:v for k,v in ARMS.items() if k in ONLY.split(',')}

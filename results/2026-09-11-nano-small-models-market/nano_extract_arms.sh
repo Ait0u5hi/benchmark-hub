@@ -3,8 +3,8 @@
 set -u
 GGUF_ROOT="${GGUF_ROOT:?set GGUF_ROOT=host directory that holds the gguf model tree}"
 N="${NANO_SSH:?set NANO_SSH=user@host of the nano}"; NANO_HOST="${NANO_HOST:?set NANO_HOST=address of the nano}"; G=${GGUF_ROOT}/gguf
-cd ~/jetson-llm-benchoff
-OUT=results/raw/nano-extract-20260912
+cd "${REPO_DIR:-$(git rev-parse --show-toplevel)}"
+OUT=results/2026-09-11-nano-small-models-market/raw/nano-extract-20260912
 until ssh -o ConnectTimeout=8 $N 'grep -q ALLDONE ~/dl-extract.log' </dev/null 2>/dev/null; do sleep 20; done
 echo "$(date -Is) downloads done"; ssh $N 'cat ~/dl-extract.log' </dev/null
 run_arm() { # name model-args...

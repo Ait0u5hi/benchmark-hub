@@ -9,7 +9,7 @@ MODEL_PATH=$2         # relative to /models
 MAX_CTX=$3            # e.g. 65536 or 131072
 SPEC_FLAGS=${4:-}     # e.g. "--spec-type draft-mtp --spec-draft-n-max 3"
 
-RAW=~/jetson-llm-benchoff/results/raw/perf
+RAW=${REPO_DIR:-.}/results/2026-08-19-perf-angles/raw
 mkdir -p "$RAW"
 OUT="$RAW/${MODEL_ALIAS}.txt"
 exec > >(tee -a "$OUT") 2>&1

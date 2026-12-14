@@ -5,8 +5,8 @@ Same rebuilt image `llamacpp-jetson:qwen38` (llama.cpp master with GDN/MTP), sam
 `--parallel 1 --flash-attn on --batch-size 2048 --ubatch-size 512 --cache-reuse 256
 --n-gpu-layers 99`. Sequential across models (no concurrent bench containers,
 co-resident auxiliary models stayed running) to match the reference serving config
-(`:8010`, see `recipes/llamacpp.md`). Raw outputs:
-`results/raw/perf/{qwen-agentworld-35b,qwen3.8-27b-mtp,qwen3.6-35b}.txt`.
+(`:8010`, see [`recipes/llamacpp.md`](../../recipes/llamacpp.md)). Raw outputs:
+`raw/{qwen-agentworld-35b,qwen3.8-27b-mtp,qwen3.6-35b}.txt`.
 
 Sequential-safe config chosen deliberately: an earlier `parallel=6` bench triggered an
 unrecoverable NVRM DCE-RPC hang (`NVRM_RPC_DCE: Failed RM ctrl call cmd:0x731341
@@ -98,7 +98,7 @@ These angles ratify and sharpen the earlier `agentworld_vs_qwen38.md` COEXIST ve
 - All numbers from a single-process llama-server per model, `--parallel 1`, no changes
   to co-resident auxiliary models. Sequential model swaps with 10-15s GPU-settle sleeps
   between.
-- Bench script: `bench/perf_angles.sh` (one model, four angles). The MMLU driver used
+- Bench script: [`perf_angles.sh`](perf_angles.sh) (one model, four angles). The MMLU driver used
   a separate off-box lm-eval invocation (not included; see method note above for the
   llama-server logprobs-shape blocker that made it non-portable).
 - Long-ctx test uses real prompt-fill with tokenized filler; the reported prompt-tokens
@@ -109,3 +109,13 @@ These angles ratify and sharpen the earlier `agentworld_vs_qwen38.md` COEXIST ve
   KV + intermediate buffers at max ctx. Not a pure-KV number — pure-KV would require
   parsing `llama-server`'s startup log for the specific line, which comes out empty on
   this rebuilt image.
+
+## Reproduce
+
+```
+MODELS_DIR=${MODEL_DIR} REPO_DIR=$(git rev-parse --show-toplevel) \
+  results/2026-08-19-perf-angles/perf_angles.sh <alias> <gguf_relpath> <max_ctx> [spec_flags]
+```
+
+The script is llama.cpp-specific: it starts and stops a container to measure the memory
+footprint, and mounts `MODELS_DIR` at `/models` (default `/models`).

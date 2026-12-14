@@ -88,7 +88,7 @@ compliance proxies), BFCL (tool calls, weak proxy).
 Read-out v2: gemma-4-E2B is not weak on instruction following (94.6). The evidence that a
 purpose-built extractor beats a general model at 2B is real but independent only for
 NuExtract-2.0-2B on VAREX; NuExtract3 and LFM2-Extract are vendor-benched. Because Hindsight's
-task is a fixed schema, the right next measurement is a 3-arm run of `bench/extract_compare.py`
+task is a fixed schema, the right next measurement is a 3-arm run of [`bench/extract_compare.py`](../../bench/extract_compare.py)
 on the nano: gemma-4-E2B (incumbent) vs NuExtract-2.0-2B Q8 vs LFM2-1.2B-Extract Q8, same 5
 closeouts, identifier recall + pydantic-valid rate + s/doc, with a `--json-schema` grammar
 (llama.cpp) so JSON validity is engine-enforced and the arms compare on values only. Gemma 4 E4B
@@ -97,7 +97,7 @@ embedder.
 
 ## Third pass 2026-09-12: MEASURED — VAREX text-mode + Hindsight-shaped extraction on the candidates
 
-### A. VAREX-Bench (industry bench, arXiv 2603.15118), plain-text modality, 150-doc stratified sample (seed 20260912; 25 Flat / 97 Nested / 28 Table), official scorer with field exclusions, temperature 0, `response_format json_object`, llama.cpp b9552 on the ${AGX_HOST} (`bench/varex/run_local.py`, raw in `results/raw/varex-20260912/`)
+### A. VAREX-Bench (industry bench, arXiv 2603.15118), plain-text modality, 150-doc stratified sample (seed 20260912; 25 Flat / 97 Nested / 28 Table), official scorer with field exclusions, temperature 0, `response_format json_object`, llama.cpp b9552 on the ${AGX_HOST} ([`varex/run_local.py`](varex/run_local.py), raw in [`raw/varex-20260912/`](raw/varex-20260912/))
 
 | Model (GGUF) | Exact match | Flat / Nested / Table | Perfect docs | parse fail / length-stop | s/doc |
 |---|---|---|---|---|---|
@@ -115,7 +115,7 @@ sample of 150 (not the full 1,777); Q4/Q8 quants; my template conversion for NuE
 best effort (nested `$defs` resolved, strings -> `verbatim-string`); gemma/Qwen may have seen
 these public government forms in pretraining (the forms are public, the values are synthetic).
 
-### B. Hindsight-shaped extraction (our 5 closeouts, identifier recall, `bench/extract_compare.py`, same pinned docs for all arms, nano :8081 except where noted)
+### B. Hindsight-shaped extraction (our 5 closeouts, identifier recall, [`bench/extract_compare.py`](../../bench/extract_compare.py), same pinned docs for all arms, nano :8081 except where noted)
 
 | Arm | recall | JSON ok | facts/doc | s/doc | note |
 |---|---|---|---|---|---|

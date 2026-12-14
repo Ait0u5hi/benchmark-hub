@@ -1,0 +1,24 @@
+# Runs `make check`: every tool's self-test and every results/*/rows*.jsonl against the row schema.
+# The workflow is shared: https://github.com/Ait0u5hi/gh-workflows (reusable-python-ci).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-python-ci.yml@v2
+    with:
+      python-versions: '["3.12"]'
+      run-ruff: false
+      test-command: "make check"

@@ -34,7 +34,9 @@ Scripts used by a single study live in that study's folder.
 2. Open the README with the question, the hardware, the engine and its version or commit, the
    model checkpoint and the exact serving flags.
 3. Put every raw output the numbers come from in `raw/`, and the script that produced them in
-   `bench/` if other studies can use it, or in the study folder if not.
+   `bench/` if other studies can use it, or in the study folder if not. A serving bench also
+   writes its measured cells to `rows.jsonl` in the study folder, one row per cell in the
+   [serving row format](schema/README.md); `make check` validates every such file.
 4. Mark each claim `[measured]` or `[inferred]`, and say how many runs a number rests on.
 5. Write hosts, addresses, users and paths as placeholders, such as `${AGX_HOST}`,
    `${BENCH_BASE_URL}` and `${MODEL_DIR}`, never real values. The public scan on every pull
@@ -46,6 +48,7 @@ Scripts used by a single study live in that study's folder.
 - `results/<date>-<topic>/`: one study each: `README.md`, `raw/`, and any study-only scripts
 - `bench/`: reusable probes for any OpenAI-compatible endpoint
 - `recipes/`: engine install and serve recipes (vLLM 0.20 on JetPack 6, llama.cpp)
+- `schema/`: the serving row format; `tools/check_rows.py` checks rows against it
 
 ## Featured study: Qwen3.8-27B on Jetson AGX Orin
 

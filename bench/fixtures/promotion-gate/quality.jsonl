@@ -1,0 +1,2 @@
+{"label": "base", "set": "gsm8k-test-first50", "set_sha256": "68a1", "correct": 49, "n": 50}
+{"label": "cand", "set": "gsm8k-test-first50", "set_sha256": "68a1", "correct": 48, "n": 50}

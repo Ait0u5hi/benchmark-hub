@@ -16,6 +16,8 @@ Where the server is (environment variables; never commit real values):
                    finished during each cell, so live traffic mixed into a measurement is caught.
   BENCH_LOG_DONE   the server-log line that marks one finished request (default: llama.cpp's "stop processing").
   BENCH_BUSY_CMD   optional shell command that exits non-zero while other work must not share the server.
+  BENCH_API_KEY    optional key for a server that requires one: sent as "Authorization: Bearer" on the warm-up
+                   requests and passed to the client as OPENAI_API_KEY (vllm bench serve reads that). Never printed.
 Without BENCH_SSH and BENCH_CONTAINER those fields are recorded as null, and promotion-gate.py says a cell was never
 checked for foreign requests instead of passing it.
 
@@ -79,15 +81,16 @@ def host_logs(hv):
     return bool(hv["HOST_SSH"] and hv["CONTAINER"])
 
 
-def natural_source(spec):
-    """(path, recorded dataset name, sha256) for a natural-text --dataset; None for random."""
+def natural_source(spec, label=None):
+    """(path, recorded dataset name, sha256) for a natural-text --dataset; None for random. label replaces the recorded
+    name, so a frozen set keeps one name wherever its file lives."""
     if spec == "random":
         return None
     if spec.startswith("custom:"):
         path = spec[len("custom:"):]
         if not path.endswith(".jsonl") or not os.path.exists(path):
             sys.exit(f"STOP: custom dataset must be an existing .jsonl file: {path}")
-        return path, "custom:" + os.path.basename(path), hashlib.sha256(open(path, "rb").read()).hexdigest()
+        return path, label or "custom:" + os.path.basename(path), hashlib.sha256(open(path, "rb").read()).hexdigest()
     sys.exit(f"STOP: --dataset must be random or custom:PATH.jsonl, not {spec!r}")
 
 
@@ -159,9 +162,20 @@ def write_cell(prompts, idx, tag, cache_state, rendered, cell_dir):
     return path, warm
 
 
+def auth_headers():
+    """Request headers for the server: JSON, plus the bearer key when BENCH_API_KEY is set."""
+    h = {"Content-Type": "application/json"}
+    if os.environ.get("BENCH_API_KEY"):
+        h["Authorization"] = "Bearer " + os.environ["BENCH_API_KEY"]
+    return h
+
+
 def client_env(env_file):
-    """Environment for every client call: a venv's torch may need the worker's LD_LIBRARY_PATH (libcudnn.so.9)."""
+    """Environment for every client call: a venv's torch may need the worker's LD_LIBRARY_PATH (libcudnn.so.9), and a
+    server with a key needs it as OPENAI_API_KEY."""
     env = dict(os.environ)
+    if os.environ.get("BENCH_API_KEY"):
+        env["OPENAI_API_KEY"] = os.environ["BENCH_API_KEY"]
     if env_file:
         for line in open(env_file):
             if line.startswith("LD_LIBRARY_PATH="):
@@ -281,7 +295,7 @@ def warm(base_url, model, prefixes):
     """Send each shared prefix once (max_tokens 1, greedy) so the cell starts from the system prefix cached."""
     for p in prefixes:
         body = json.dumps({"model": model, "prompt": p, "max_tokens": 1, "temperature": 0}).encode()
-        req = urllib.request.Request(base_url.rstrip("/") + "/v1/completions", body, {"Content-Type": "application/json"})
+        req = urllib.request.Request(base_url.rstrip("/") + "/v1/completions", body, auth_headers())
         try:
             urllib.request.urlopen(req, timeout=900).read()
         except OSError as e:
@@ -476,6 +490,24 @@ def self_test():
 
     d = tempfile.mkdtemp()
     try:
+        fx = os.path.join(d, "set.jsonl")
+        with open(fx, "w") as f:
+            f.write(json.dumps({"prompt": "hi"}) + "\n")
+        t("a custom set is recorded by file name", natural_source("custom:" + fx)[1] == "custom:set.jsonl")
+        t("--dataset-label replaces the recorded name, keeping the file's sha256",
+          natural_source("custom:" + fx, "replay:1")[1:] == ("replay:1", natural_source("custom:" + fx)[2]))
+        saved = os.environ.pop("BENCH_API_KEY", None)
+        try:
+            t("without BENCH_API_KEY no key is sent or added",
+              "Authorization" not in auth_headers()
+              and client_env(None).get("OPENAI_API_KEY") == os.environ.get("OPENAI_API_KEY"))
+            os.environ["BENCH_API_KEY"] = "k-test"
+            t("BENCH_API_KEY becomes a bearer header and the client's OPENAI_API_KEY",
+              auth_headers()["Authorization"] == "Bearer k-test" and client_env(None)["OPENAI_API_KEY"] == "k-test")
+        finally:
+            os.environ.pop("BENCH_API_KEY", None)
+            if saved is not None:
+                os.environ["BENCH_API_KEY"] = saved
         path, pre = write_cell([p, p.replace("fix the bug", "add a test")], [0, 1], "cc", "warm-system", True, d)
         sent = [json.loads(x)["prompt"] for x in open(path)]
         t("a cell file salts every request differently and warms the shared prefix once",
@@ -495,6 +527,7 @@ def main(argv=None):
     ap.add_argument("--engine"); ap.add_argument("--spec", choices=["on", "off"])
     ap.add_argument("--config-sha", help="identifies the served config, e.g. a hash of its flags or the commit that holds them")
     ap.add_argument("--dataset", default="random"); ap.add_argument("--base-url")
+    ap.add_argument("--dataset-label", help="the name recorded for a custom dataset (default custom:<file name>)")
     ap.add_argument("--conc", default="1,2,3,4"); ap.add_argument("--shapes", default="short,agent")
     ap.add_argument("--reps", type=int, default=1, help="repetitions in this run (quiet check once, at the start)")
     ap.add_argument("--cache-state", default="warm-system", choices=["warm-system", "cold"])
@@ -526,7 +559,9 @@ def main(argv=None):
     if a.spec == "on" and a.dataset == "random":
         print("WARNING: a speculative arm on the random dataset; promotion-gate.py will grade it INVALID",
               file=sys.stderr)
-    src = natural_source(a.dataset)
+    if a.dataset_label and a.dataset == "random":
+        ap.error("--dataset-label names a custom dataset; random has its own name")
+    src = natural_source(a.dataset, a.dataset_label)
     prompts, rendered = load_prompts(src[0]) if src else (None, False)
     ctx = {"hv": hv, "base_url": base_url, "src": src, "prompts": prompts, "rendered": rendered,
            "cache_state": a.cache_state if rendered else "cold", "env": client_env(a.env_file),

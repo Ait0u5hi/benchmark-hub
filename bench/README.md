@@ -14,7 +14,9 @@ SGLang, and so on):
 
 ```
 export BENCH_BASE_URL=http://${SERVER_HOST}:8000     # the server; never commit a real address
-# optional, for energy per token, restart detection and foreign-request counts:
+# optional: a key if the server requires one (never commit it), and for energy per token,
+# restart detection and foreign-request counts, where the server runs:
+export BENCH_API_KEY=$(cat ${KEY_FILE})
 export BENCH_SSH=${USER}@${SERVER_HOST} BENCH_CONTAINER=<docker container of the server>
 
 bench/std-bench.py --model <name> --label baseline --tokenizer <hf dir> --engine llama.cpp-b9552 \

@@ -4,7 +4,8 @@
 usage: quality-gsm8k50.py --model NAME --label LABEL [--engine E --spec on|off --config-sha SHA]
                           [--base-url URL] [--set bench/data/gsm8k50.json] [--out quality.jsonl]
        quality-gsm8k50.py --self-test
-- The server's OpenAI-compatible base URL comes from --base-url or BENCH_BASE_URL.
+- The server's OpenAI-compatible base URL comes from --base-url or BENCH_BASE_URL; BENCH_API_KEY, when set, is sent
+  as a bearer key.
 - Frozen set: bench/data/gsm8k50.json (MIT, see bench/data/GSM8K-LICENSE; tracked; its sha256 is stored inside and re-checked on every run; a changed
   hash refuses to run).
 - Thinking OFF (chat_template_kwargs.enable_thinking=false), temperature 0, max_tokens 1024, 3 concurrent requests.
@@ -29,8 +30,10 @@ def load_set(path):
 def ask(base, model, q):
     body = {"model": model, "temperature": 0, "max_tokens": 1024, "chat_template_kwargs": {"enable_thinking": False},
             "messages": [{"role": "user", "content": q + "\n\nSolve step by step, then end with a final line 'Answer: <number>'."}]}
-    req = urllib.request.Request(base.rstrip("/") + "/v1/chat/completions", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("BENCH_API_KEY"):
+        headers["Authorization"] = "Bearer " + os.environ["BENCH_API_KEY"]
+    req = urllib.request.Request(base.rstrip("/") + "/v1/chat/completions", json.dumps(body).encode(), headers)
     d = json.load(urllib.request.urlopen(req, timeout=600))
     return d["choices"][0]["message"].get("content") or "", d["usage"]["completion_tokens"]
 

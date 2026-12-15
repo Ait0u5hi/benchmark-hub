@@ -4,7 +4,7 @@ Question: would moving Hindsight's fact-extraction LLM off the nano (to the ${AG
 MLflow gateway) lose quality? Pre-registered metric: identifier recall (run ids, hashes, numbers,
 PR numbers present in the source closeout that survive verbatim into the extracted facts), JSON
 validity, fact count, wall seconds. Same instruction, temperature 0.1, max_tokens 1500.
-Script: `bench/extract_compare.py`. Raw: `results/raw/nano-extract-20260911/`.
+Script: [`bench/extract_compare.py`](../../bench/extract_compare.py). Raw: [`raw/`](raw/).
 
 Caveats stated up front: n = 5 closeouts (effective n = 4 shared between arms — a new closeout
 entered the "5 most recent" set between runs); the first 8B run was in THINKING mode and is

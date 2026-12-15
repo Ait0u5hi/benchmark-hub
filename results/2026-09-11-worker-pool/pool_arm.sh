@@ -5,7 +5,7 @@
 set -euo pipefail
 GGUF_ROOT="${GGUF_ROOT:?set GGUF_ROOT=host directory that holds the gguf model tree}"
 NAME="$1"; GGUF="$2"; NP="$3"; CTX_SLOT="$4"; shift 4; EXTRA=("$@")
-PORT=8011; CTX=$((NP*CTX_SLOT)); OUT=~/jetson-llm-benchoff/results/raw/pool-20260911; mkdir -p "$OUT"
+PORT=8011; CTX=$((NP*CTX_SLOT)); OUT=${REPO_DIR:-.}/results/2026-09-11-worker-pool/raw; mkdir -p "$OUT"
 CN="bench-pool-$NAME"
 docker rm -f "$CN" >/dev/null 2>&1 || true
 docker run -d --name "$CN" --runtime nvidia --network host \
@@ -35,7 +35,7 @@ T0=$(date -Is)
 # warm once, then sweep 1 and N
 curl -s -m 300 "http://127.0.0.1:$PORT/v1/completions" -H 'Content-Type: application/json' \
   -d "{\"model\":\"$NAME\",\"prompt\":\"warmup\",\"max_tokens\":8}" >/dev/null
-~/jetson-llm-benchoff/bench/engine_sweep.sh "http://127.0.0.1:$PORT/v1/completions" "$NAME" "1 $NP" 200 | tee "$OUT/$NAME.sweep.txt"
+"${REPO_DIR:-.}"/bench/engine_sweep.sh "http://127.0.0.1:$PORT/v1/completions" "$NAME" "1 $NP" 200 | tee "$OUT/$NAME.sweep.txt"
 REQN=$(docker logs --since "$T0" llamacpp-swap-router-8010 2>&1 | grep -c "proxying request" || true)
 echo "router requests to :8010 during sweep: $REQN (0 = clean)" | tee -a "$OUT/$NAME.sweep.txt"
 docker rm -f "$CN" >/dev/null; echo "[$NAME] container removed"

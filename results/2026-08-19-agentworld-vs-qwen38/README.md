@@ -7,8 +7,8 @@
 **Measured 2026-08-19** on Jetson AGX Orin (64GB, JetPack 6.x / CUDA 12.6 / SM87). All three configs
 served by the same rebuilt image `llamacpp-jetson:qwen38` (llama.cpp master with GDN/MTP)
 with identical flags: `--ctx-size 8192 --parallel 6 --flash-attn on --batch-size 2048
---ubatch-size 512 --n-gpu-layers 99`. Sweep tool: `bench/engine_sweep.sh` (`n_predict=200`,
-`temperature 0`, generic completions endpoint). Raw outputs: `results/raw/*.txt`.
+--ubatch-size 512 --n-gpu-layers 99`. Sweep tool: [`bench/engine_sweep.sh`](../../bench/engine_sweep.sh) (`n_predict=200`,
+`temperature 0`, generic completions endpoint). Raw outputs: [`raw/`](raw/).
 
 ## Throughput (aggregate + per-stream tok/s)
 
@@ -47,7 +47,7 @@ Prompts: (a) JSON extraction with strict schema, (b) single tool-call formatted 
 | qwen3.8-27b (MTP)   | 3/3 |
 
 All three pass. Sample too small to differentiate quality; the throughput gap is the
-decisive signal for a serving decision. Raw responses in `results/raw/quality-*.txt`.
+decisive signal for a serving decision. Raw responses in `raw/quality-*.txt`.
 
 ## What Qwen3.8-27B has that AgentWorld doesn't
 
@@ -111,7 +111,7 @@ No primary-router slot change unless a caller specifically wants VLM/long-ctx ro
 
 ## Deliverables
 
-- Sweep raw: `results/raw/{agentworld-35b-Q4,qwen38-27b-Q4,qwen38-27b-MTP}.txt`.
-- Quality raw: `results/raw/quality-{agentworld,qwen38-Q4,qwen38-MTP}.txt`.
-- Bench script (reusable, unchanged): `bench/engine_sweep.sh`.
+- Sweep raw: `raw/{agentworld-35b-Q4,qwen38-27b-Q4,qwen38-27b-MTP}.txt`.
+- Quality raw: `raw/quality-{agentworld,qwen38-Q4,qwen38-MTP}.txt`.
+- Bench script (reusable, unchanged): [`bench/engine_sweep.sh`](../../bench/engine_sweep.sh).
 - Quality eval script: small ad-hoc driver, not included.

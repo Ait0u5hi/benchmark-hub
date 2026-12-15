@@ -1,10 +1,10 @@
 # Worker-pool concurrency bench on AGX Orin (2026-09-11)
 
 Question: does `--parallel 3` on ONE resident preset pay on this box, and which engine/image?
-Method: `bench/pool_arm.sh` — standalone container per arm on :8011 (production router untouched,
-27B/8B unloaded to make room), ctx 8192 per slot, `engine_sweep.sh` n_predict 200, GPU idle
+Method: [`pool_arm.sh`](pool_arm.sh) — standalone container per arm on :8011 (production router untouched,
+27B/8B unloaded to make room), ctx 8192 per slot, [`engine_sweep.sh`](../../bench/engine_sweep.sh) n_predict 200, GPU idle
 (${PRIVATE_REPO} bake-off finished; 0 foreign router requests during every sweep, checked per arm).
-Raw: `results/raw/pool-20260911/`.
+Raw: [`raw/`](raw/).
 
 | Arm | Image | N=1 | N=3 agg / per-stream | N=6 agg / per-stream |
 |---|---|---|---|---|

@@ -1,15 +1,64 @@
-# jetson-llm-benchoff
+# benchmark-hub
+
+Measured, reproducible benchmarks of LLM serving and model quality on real hardware, with the
+raw outputs and the scripts that produced them. Each study answers one question, records its
+hardware, engine version and checkpoint, and keeps negative results next to positive ones.
+
+## Studies
+
+| Date | Hardware | Question | Study |
+|---|---|---|---|
+| 2026-08-19 | Jetson AGX Orin 64 GB | Which engine and quant serve Qwen3.8-27B best under concurrency? | [qwen38-engine-benchoff](results/2026-08-19-qwen38-engine-benchoff/README.md) |
+| 2026-08-19 | Jetson AGX Orin 64 GB | Which engines run a GDN hybrid VLM on SM 8.7 at all, and why not? | [engine-viability](results/2026-08-19-engine-viability/README.md) |
+| 2026-08-19 | Jetson AGX Orin 64 GB | Should Qwen3.8-27B replace an A3B MoE as the primary model? | [agentworld-vs-qwen38](results/2026-08-19-agentworld-vs-qwen38/README.md) |
+| 2026-08-19 | Jetson AGX Orin 64 GB | TTFT, long-context decay, prefix-cache gain and KV footprint | [perf-angles](results/2026-08-19-perf-angles/README.md) |
+| 2026-09-11 | Jetson AGX Orin 64 GB | Does `--parallel 3` on one resident model pay, and on which image? | [worker-pool](results/2026-09-11-worker-pool/README.md) |
+| 2026-09-11 | Jetson Orin Nano + AGX Orin | Does moving fact extraction to a bigger model improve quality? | [nano-extraction](results/2026-09-11-nano-extraction/README.md) |
+| 2026-09-11 | Jetson Orin Nano | Which small extraction and embedding models fit an 8 GB board? | [nano-small-models-market](results/2026-09-11-nano-small-models-market/README.md) |
+
+## Running a bench
+
+The tools in [`bench/`](bench/README.md) work against any OpenAI-compatible endpoint (vLLM,
+llama.cpp `llama-server`, SGLang and others) and need only `bash`, `curl` and `python3`:
+
+```
+bench/engine_sweep.sh ${BENCH_BASE_URL}/v1/completions <model> "1 3 6"
+bench/prefix_cache_probe.sh ${BENCH_BASE_URL}/v1/completions <model>
+```
+
+Scripts used by a single study live in that study's folder.
+
+## Adding a result
+
+1. Make a folder `results/<YYYY-MM-DD>-<topic>/` with a `README.md` and a `raw/` folder.
+2. Open the README with the question, the hardware, the engine and its version or commit, the
+   model checkpoint and the exact serving flags.
+3. Put every raw output the numbers come from in `raw/`, and the script that produced them in
+   `bench/` if other studies can use it, or in the study folder if not.
+4. Mark each claim `[measured]` or `[inferred]`, and say how many runs a number rests on.
+5. Write hosts, addresses, users and paths as placeholders, such as `${AGX_HOST}`,
+   `${BENCH_BASE_URL}` and `${MODEL_DIR}`, never real values. The public scan on every pull
+   request fails on private names and secrets.
+6. Add a row to the table above.
+
+## Layout
+
+- `results/<date>-<topic>/`: one study each: `README.md`, `raw/`, and any study-only scripts
+- `bench/`: reusable probes for any OpenAI-compatible endpoint
+- `recipes/`: engine install and serve recipes (vLLM 0.20 on JetPack 6, llama.cpp)
+
+## Featured study: Qwen3.8-27B on Jetson AGX Orin
 
 Concurrency-aware, multi-engine inference benchmarks for **Qwen3.8-27B** (the `qwen3_5`
 Gated-DeltaNet hybrid vision-language family) on the **NVIDIA Jetson AGX Orin (SM 8.7 / JetPack 6 /
 CUDA 12.6)**, plus a reusable eval harness and a reproducible vLLM install recipe.
 
-Most Jetson LLM writeups answer "how do I run it". This repo answers **"which engine and quant do I
+Most Jetson LLM writeups answer "how do I run it". This study answers **"which engine and quant do I
 pick, and how fast is it under real concurrency"** for a hybrid-attention VLM, with the negative
 results (which engines do *not* work on SM87, and exactly why) documented so you do not repeat the
 dead ends.
 
-## What is new here (vs prior art)
+### What is new here (vs prior art)
 
 This builds on and credits [MarkWind85/vllm-jetson-orin](https://github.com/MarkWind85/vllm-jetson-orin)
 (single-stream vLLM-vs-llama.cpp numbers for Qwen3.5-35B-A3B GPTQ) and the
@@ -24,7 +73,7 @@ This builds on and credits [MarkWind85/vllm-jetson-orin](https://github.com/Mark
 | Engine-viability matrix with root cause | not covered | why SGLang / TokenSpeed do not run on SM87 |
 | Reusable multi-engine eval harness | single-stream scripts | concurrency + prefix + MTP, any OpenAI endpoint |
 
-## Headline result
+### Headline result
 
 Aggregate decode throughput, ctx 8192, Qwen3.8-27B, AGX Orin 64GB. `[measured]` 2026-08-19.
 
@@ -49,7 +98,7 @@ Aggregate decode throughput, ctx 8192, Qwen3.8-27B, AGX Orin 64GB. `[measured]` 
 - **vLLM `--enable-prefix-caching`: 5x faster TTFT** on a shared 3,285-token prompt (7.0s cold to
   1.4s warm). This captures the headline advantage of SGLang RadixAttention without needing SGLang.
 
-## Engine viability on SM 8.7 (only two of five run this model)
+### Engine viability on SM 8.7 (only two of five run this model)
 
 `[measured]` 2026-08-19 unless noted.
 
@@ -65,12 +114,12 @@ Aggregate decode throughput, ctx 8192, Qwen3.8-27B, AGX Orin 64GB. `[measured]` 
 The reusable lesson: on an edge board, check **(arch supported) x (CUDA major matches) x (cpXY matches)
 x (SM in the prebuilt wheel)** before assuming an engine runs. Any one of these silently blocks it.
 
-## Follow-up benches
+### Follow-up benches
 
 Two follow-ups extend the flagship bench-off along different axes. Both use the same box, same
 image, and the same reusable harness in `bench/`.
 
-### Model vs model: is Qwen3.8-27B better than the incumbent primary?
+#### Model vs model: is Qwen3.8-27B better than the incumbent primary?
 
 The engine bench-off answers "which engine serves Qwen3.8-27B best". A separate question is
 whether Qwen3.8-27B should replace the current router primary, **Qwen-AgentWorld-35B-A3B** (an A3B
@@ -86,9 +135,9 @@ MoE, ~3B active parameters). Same image, matched flags (`--parallel 6 --flash-at
 **AgentWorld wins ~2.1 to 2.6x at every concurrency point** because A3B MoE decode touches ~3B
 active params vs 3.8-27B's 27B dense. Verdict: **coexist** — keep AgentWorld as the primary
 `:8010` slot, add 3.8-27B-MTP as a swap-preset only for VLM + long-context (>65K) work that
-AgentWorld cannot serve. Full doc: [`results/agentworld_vs_qwen38.md`](results/agentworld_vs_qwen38.md).
+AgentWorld cannot serve. Full doc: [`results/2026-08-19-agentworld-vs-qwen38/`](results/2026-08-19-agentworld-vs-qwen38/README.md).
 
-### Perf-angles: TTFT, long-ctx degradation, prefix-cache, KV footprint
+#### Perf-angles: TTFT, long-ctx degradation, prefix-cache, KV footprint
 
 Four additional serving-relevant lenses on the same three models, measured at `--parallel 1`
 (matches the reference `:8010` serving config used throughout this repo; safer than the
@@ -106,37 +155,10 @@ power cycle to recover).
   vs AgentWorld's 65K ceiling in 20.08 GB. GDN hybrid keeps KV on only 16 of 64 layers, so
   128K is memory-viable on 61 GB unified LPDDR5 even with co-resident auxiliary models loaded.
 
-Full doc: [`results/perf_angles_2026-08-19.md`](results/perf_angles_2026-08-19.md).
+Full doc: [`results/2026-08-19-perf-angles/`](results/2026-08-19-perf-angles/README.md).
 
-## Layout
 
-- `results/` measured numbers with full hardware and checkpoint provenance
-  - `qwen3.8-27b-agx-orin.md` — the flagship engine bench-off
-  - `agentworld_vs_qwen38.md` — model-vs-model head-to-head (matched flags, llama.cpp on both)
-  - `perf_angles_2026-08-19.md` — TTFT, long-ctx, prefix-cache, KV footprint
-  - `raw/` — raw sweep + probe outputs, one file per (engine × model) or (angle × model)
-- `bench/` reusable probe scripts (concurrency sweep, prefix-cache probe, perf-angles)
-  for any OpenAI-compatible endpoint
-- `recipes/` the vLLM-0.20-on-JetPack-6 install recipe (the non-obvious dependency fixes) and serve script
-
-## Reproduce
-
-See `bench/README.md`. In short: serve the model on any engine, then
-
-```
-bench/engine_sweep.sh http://localhost:8100/v1/completions qwen38-vllm "1 3 6"
-bench/prefix_cache_probe.sh http://localhost:8100/v1/completions qwen38-vllm
-bench/perf_angles.sh <alias> <gguf_relpath> <max_ctx> [spec_flags]
-```
-
-The perf-angles script is llama.cpp-specific (it manages a container lifecycle for
-memory-footprint measurement); the other two work against any OpenAI-compatible
-`/v1/completions` endpoint.
-
-`perf_angles.sh` mounts a GGUF directory into the container at `/models`. Set
-`MODELS_DIR=/path/to/your/gguf` before invoking; defaults to `/models` if unset.
-
-## Scope and honesty
+### Scope and honesty
 
 Single-board, single-run numbers, meant as a directional decision aid and a reproducible harness, not
 a leaderboard. Hardware, checkpoints, flags, and dates are recorded in `results/` so you can rerun and

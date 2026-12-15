@@ -20,7 +20,7 @@ fundamental limitation.
   log shows "Using Triton/FLA GDN prefill kernel" plus FLASH_ATTN for the full-attention layers.
   The older vLLM issue #40124 (FLA/Mamba broken on Ampere) is resolved in current vLLM.
 - It loads the asymmetric-int4 compressed-tensors checkpoint that SGLang cannot (see below).
-- Install is fiddly; see `recipes/vllm-jetpack6.md`.
+- Install is fiddly; see [`recipes/vllm-jetpack6.md`](../../recipes/vllm-jetpack6.md).
 
 ## SGLang: DOES NOT RUN (this model, this board)
 - Latest SGLang (0.5.13+) migrated to CUDA 13 (`flashinfer[cu13]`), incompatible with JetPack 6.

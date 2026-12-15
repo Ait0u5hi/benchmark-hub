@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   public-scan:
-    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-public-scan.yml@465536f3935ded5345955b4f7e16b3b5e911a766
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-public-scan.yml@ebf05ffc956403cff6f9c875ab932ac0b0e2a803
     with:
       # Results and logs here are where a private address would slip in, so every rule fails the run.
       strict: true

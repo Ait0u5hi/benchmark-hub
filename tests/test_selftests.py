@@ -6,7 +6,8 @@ import sys
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TOOLS = sorted(p for p in (ROOT / "tools").glob("*.py") if "--self-test" in p.read_text(encoding="utf-8"))
+TOOLS = sorted(p for d in ("tools", "bench") for p in (ROOT / d).glob("*.py")
+               if "--self-test" in p.read_text(encoding="utf-8"))
 
 
 def test_tools_found():

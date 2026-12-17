@@ -1,0 +1,37 @@
+# PR format from Ait0u5hi/gh-workflows (docs/CONTRIBUTION-STANDARD.md section 7):
+# the agent footer stripped, then the body checked for the template's six
+# sections, claude.ai links and forbidden words, and the title checked.
+# Public repo: GitHub-hosted runners. Forbidden words come from the repository
+# secret PR_FORBIDDEN_WORDS ('|' or new-line separated), so no name sits in this
+# file or in the public run log (an input would be printed there).
+name: PR Format
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-format-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-pr-title.yml@3a1b42e2c3318c7f8cf6f0438ee0368079e6bf26
+  agent-footer:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-agent-footer.yml@3a1b42e2c3318c7f8cf6f0438ee0368079e6bf26
+  pr-body:
+    needs: agent-footer
+    # !cancelled(): still runs when agent-footer skips (pull requests from forks).
+    if: ${{ !cancelled() && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-pr-body.yml@3a1b42e2c3318c7f8cf6f0438ee0368079e6bf26
+    secrets:
+      forbidden_words: ${{ secrets.PR_FORBIDDEN_WORDS }}

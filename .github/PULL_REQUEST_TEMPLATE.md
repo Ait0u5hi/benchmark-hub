@@ -5,7 +5,8 @@ Title: a Conventional Commit, imperative, 72 characters or fewer.
 The title becomes the squash commit subject. This body stays on GitHub and is not copied into git history.
 
 Keep out of every field: links to chat or agent sessions, machine names, home paths,
-private IPs, secrets. Delete a section that does not apply rather than writing "N/A".
+private IPs, secrets. Keep all six sections (the PR body check requires them); write
+"Nothing" or "None" where one does not apply.
 -->
 
 Closes #
@@ -45,4 +46,4 @@ e.g.  Claude Code wrote the code and tests; I reviewed the diff and re-ran the e
 - [ ] One concern; the title is a Conventional Commit
 - [ ] A bug fix has a test that failed before the fix and passes after
 - [ ] No secrets, private names, home paths, private IPs or chat links anywhere in the PR
-- [ ] A durable decision is recorded in `adr/`
+- [ ] A durable decision is recorded (a public ADR for users, or the private record)
